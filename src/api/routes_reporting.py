@@ -18,7 +18,6 @@ import authz
 import carrier_intelligence as carriers_module
 import reporting
 import risk_analytics as risk
-import tms_audit
 from api import schemas
 from api.core import ApiState, get_state, require
 from api.routes_audit import attachment, carrier_inputs

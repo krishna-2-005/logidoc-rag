@@ -59,7 +59,7 @@ import threading
 import time
 from abc import ABC, abstractmethod
 from contextlib import closing
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 

@@ -28,7 +28,7 @@ import migration_status as status  # noqa: E402
 from extraction_store import CURRENT, MIGRATION_FAILED, MIGRATION_PENDING, OLDER, UNAVAILABLE, ExtractionStore  # noqa: E402
 from migration_support import store_at, upgrade  # noqa: E402
 from test_correction_aware_audit import POD_A, rig  # noqa: E402,F401
-from test_store_migration import backups, listing, rows  # noqa: E402
+from test_store_migration import backups, listing  # noqa: E402
 from test_store_states import digest, v4_file, v4_world  # noqa: E402,F401
 
 import migrate_extraction_store as cli  # noqa: E402

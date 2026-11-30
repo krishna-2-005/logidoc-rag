@@ -54,3 +54,8 @@ eval_report*.json
 
 # Real-document evaluation: confidential documents, labels and reports stay local
 eval_real/
+
+# Browser tests (frontend/e2e): generated documents, reports and traces
+frontend/e2e/.incoming/
+frontend/e2e/.report/
+frontend/e2e/.results/

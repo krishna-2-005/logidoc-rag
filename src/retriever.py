@@ -65,7 +65,7 @@ def display_results(query, results):
     print("LogiDoc-RAG Retrieval Test")
     print("=" * 70)
 
-    print(f"\nQuery:")
+    print("\nQuery:")
     print(query)
 
     print("\nRetrieved Documents:")

@@ -7,7 +7,6 @@ Synthetic PDFs in a temporary folder; no network, no model.
 Run: python -m pytest tests/test_correction_aware_audit.py
 """
 
-import copy
 import json
 import sqlite3
 import sys

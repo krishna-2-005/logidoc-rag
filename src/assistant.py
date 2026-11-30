@@ -32,7 +32,6 @@ import assistant_tools as tools
 import authz
 from intent_classifier import classify, is_action_request
 from display_text import money_text
-from shipment_identity import identifier_key
 
 NA = "not available"
 

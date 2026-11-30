@@ -19,7 +19,7 @@ from contextlib import closing
 
 import pytest
 
-from integration_support import ALICE, BOB, integration_rig
+from integration_support import BOB, integration_rig
 
 import integration_framework as framework  # noqa: E402
 import sandbox_tms  # noqa: E402

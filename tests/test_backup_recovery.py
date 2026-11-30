@@ -13,7 +13,6 @@ Run from the project root:
 """
 
 import json
-import shutil
 import sqlite3
 import sys
 import threading
