@@ -925,6 +925,20 @@ python -m pytest -q -m ollama         # only the tests needing Ollama
 To prove the offline tests never call Ollama, point the client at a dead
 address: `$env:OLLAMA_HOST = "http://127.0.0.1:9"; python -m pytest -q`.
 
+Other checks, all run in CI:
+
+```powershell
+python -m ruff check .                # lint: syntax errors, undefined names, unused imports (ruff.toml)
+python scripts/check_release.py       # the version, the changelog and the published contracts agree
+cd frontend; npm run typecheck; npm test; npm run build; npm run size
+npm run e2e                           # the built application in a real browser (Microsoft Edge), on
+                                      # synthetic data; set E2E_PYTHON to the project's Python
+```
+
+The browser tests (`frontend/e2e`) start the real server on a temporary folder
+(`scripts/e2e_server.py`) and download no browser: they drive the Edge already installed
+(`E2E_BROWSER_CHANNEL=chrome` for Chrome).
+
 Three tests need Ollama (real embeddings in ingestion, the full rebuild
 and the upload workflow); everything else, including all RAG scoping,
 grounding and calculation tests, runs offline with deterministic stand-in
