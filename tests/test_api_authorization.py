@@ -111,7 +111,7 @@ def test_the_reviewer_role_holds_no_administrative_permission():
 
 
 def test_every_change_to_data_is_administrator_only_or_a_reviewer_workflow_step():
-    """The writes a reviewer may make: exception steps, value corrections, questions to the assistant."""
+    """The writes a reviewer may make: exception steps, value corrections, questions to the assistant, agent proposals and decisions on them."""
 
     reviewer_writes = {
         label(item) for item in OPERATIONS
@@ -124,6 +124,8 @@ def test_every_change_to_data_is_administrator_only_or_a_reviewer_workflow_step(
         "POST /api/extractions/{extraction_id}/line-items/{index}/corrections",
         "POST /api/chat",
         "POST /api/assistant",
+        "POST /api/agent/cases/{case_key}/proposal",
+        "POST /api/agent/proposals/{proposal_id}/decision",
     }
 
 

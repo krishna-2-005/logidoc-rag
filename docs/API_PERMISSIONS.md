@@ -43,7 +43,7 @@ without a session, as a reviewer and as an administrator. Do not edit by hand.
 
 ## Operations
 
-126 operations: 5 open to anyone, 60 for administrators and reviewers, 61 for administrators only.
+130 operations: 5 open to anyone, 64 for administrators and reviewers, 61 for administrators only.
 
 ### admin
 
@@ -60,6 +60,15 @@ without a session, as a reviewer and as an administrator. Do not edit by hand.
 | POST | `/api/admin/users` | Administrators only | `admin.users` |  |
 | PATCH | `/api/admin/users/{username}` | Administrators only | `admin.users` |  |
 | POST | `/api/admin/verify-history` | Administrators only | `admin.maintenance` |  |
+
+### agent
+
+| Method | Path | Who | Permission | Notes |
+|---|---|---|---|---|
+| GET | `/api/agent/cases` | Administrators and reviewers | `exceptions.view` |  |
+| POST | `/api/agent/cases/{case_key}/proposal` | Administrators and reviewers | `exceptions.update` |  |
+| GET | `/api/agent/proposals/{proposal_id}` | Administrators and reviewers | `exceptions.view` |  |
+| POST | `/api/agent/proposals/{proposal_id}/decision` | Administrators and reviewers | `exceptions.update` |  |
 
 ### assistant
 

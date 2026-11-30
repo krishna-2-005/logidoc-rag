@@ -97,6 +97,7 @@ DATABASES = {
                          "upgraded by the application when it opens the store"),
     "integrations": ("integrations.sqlite3", "integration_store",
                      "upgraded by the application when it opens the store"),
+    "agent_proposals": ("agent_proposals.sqlite3", "agent_store", "one schema version so far"),
 }
 
 # Document folders: name in the backup -> attribute of Sources
@@ -212,6 +213,7 @@ class Sources:
                 "extractions": Path(locations.extraction_path()),
                 "carrier_registry": Path(locations.carrier_registry_path()),
                 "integrations": Path(locations.integration_path()),
+                "agent_proposals": Path(locations.agent_path()),
             },
         )
 

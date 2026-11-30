@@ -75,7 +75,8 @@ class Rule:
 RULES = (
     Rule("sign_in", frozenset({"POST"}), r"/api/auth/login", 10, 60, by=CLIENT, counts=FAILURES,
          label="failed sign-in attempts"),
-    Rule("assistant", frozenset({"POST"}), r"/api/(chat|assistant)", 20, 60, label="questions to the assistant"),
+    Rule("assistant", frozenset({"POST"}), r"/api/(chat|assistant|agent/cases/.+/proposal)", 20, 60,
+         label="questions to the assistant and agent proposals"),
     Rule("documents", frozenset({"POST"}),
          r"/api/(ingestion/upload|ingestion/[^/]+/retry|documents/(replace|reprocess|remove))", 30, 60,
          label="document uploads and changes"),

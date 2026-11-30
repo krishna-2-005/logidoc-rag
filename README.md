@@ -61,6 +61,27 @@ rag_grounding.ground_answer  cite only chunks that support the answer;
   BOL pickup date: one of the dates is wrong, and the chat abstains with the
   same reason.
 
+## Back-office agent
+
+For each open case the audit found (a charge above its contract, an accessorial that is not on the rate
+confirmation, a shortage, a late delivery, an invoice that does not add up, a missing document), an agent prepares
+the next step: it reads the facts with tools, chooses an action its policy allows, drafts the message to the
+carrier with the amounts and the documents cited, checks its own draft, and stops for a person to approve, edit or
+reject. It never sends anything and never changes an audit result.
+
+```
+a case ──► investigate ──► decide ──► draft ──► check ──► awaiting a person's approval
+           (tools read     (policy;    (template;  (no invented figure,
+            the audit)      a model     a model     link or commitment)
+                            may pick)   may reword
+                                        the finding)
+```
+
+It is a LangGraph graph over LangChain tools, and it runs with no model at all (the default) or with the local
+Ollama model inside fixed limits. Details, guardrails, an example and what it does not do:
+[docs/BACKOFFICE_AGENT.md](docs/BACKOFFICE_AGENT.md). It is used through the API (`/api/agent/...`); it has no
+screen in the web application yet.
+
 ## Calculations
 
 The calculation questions below are recognised by their wording and
@@ -763,7 +784,7 @@ errors never carry a stack trace or a path; the settings route lists a fixed
 set of harmless values. In production the API serves the build, and in
 development Vite proxies `/api`, so the page and the API share one origin.
 
-Who may call each of the 126 operations is generated from the routes into
+Who may call each of the 130 operations is generated from the routes into
 [docs/API_PERMISSIONS.md](docs/API_PERMISSIONS.md), and a test calls every one
 without a session, as a reviewer and as an administrator. A read never writes:
 the review states are read from an in-memory copy, and detected exceptions are
@@ -815,6 +836,7 @@ returns; it never calculates an audit.
 | `ingestion_register.sqlite3` | v1 | `ingestion_files`, append-only `ingestion_events` and `ingestion_actions`; metadata only, never file contents |
 | `extractions.sqlite3` | v5 (an older file is never upgraded by opening it: it reads as "migration pending" until `python scripts/migrate_extraction_store.py` makes a verified backup and migrates in one transaction; `--dry-run` first) | `extractions` (typed fields per file hash and extractor version, no raw text, payload hash; no update/delete), append-only hash-chained `field_corrections` (proposals) and `correction_decisions` (one approval or rejection each), append-only `extraction_aliases` (every file name a content was seen under) |
 | `carrier_registry.sqlite3` | v2 (adds the registration status and address to v1 in one transaction when opened) | registered carriers and their identifiers, document-name links decided by a second administrator, append-only `carrier_events` |
+| `agent_proposals.sqlite3` | v1 (created when the first agent proposal is asked for) | `proposals`: the action the back-office agent chose, its draft, facts and trace, and the person's decision with the final text; a decided proposal is never changed or deleted; no document text |
 | `integrations.sqlite3` | v1 (created when the first webhook endpoint or integration is configured) | webhook endpoints (no secrets), the append-only event outbox and delivery attempts, deliveries, scheduled jobs and their runs, TMS/ERP integrations, sync runs and rejected records |
 
 All databases are local runtime data and are git-ignored, as are
@@ -829,8 +851,9 @@ with the steps to follow (`src/migration_guard.py`).
 
 ### Deploying
 
-Release `1.0.0-rc.1` ([CHANGELOG.md](CHANGELOG.md)) is a release candidate, not yet ready for production: what is
-verified and what is not is in [docs/RELEASE_ACCEPTANCE_CHECKLIST.md](docs/RELEASE_ACCEPTANCE_CHECKLIST.md). Start
+Release `1.1.0-rc.1` ([CHANGELOG.md](CHANGELOG.md)) is a release candidate, not yet ready for production: it adds
+the back-office agent to `1.0.0-rc.1`, and what is verified and what is not for that release is in
+[docs/RELEASE_ACCEPTANCE_CHECKLIST.md](docs/RELEASE_ACCEPTANCE_CHECKLIST.md). Start
 from [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md) (install, upgrade, monitor, recover, roll back) and
 [docs/CONFIGURATION_REFERENCE.md](docs/CONFIGURATION_REFERENCE.md). A deployment is rehearsed with
 `python scripts/staging_rehearsal.py --work <new folder>` ([docs/STAGING_REHEARSAL.md](docs/STAGING_REHEARSAL.md)).

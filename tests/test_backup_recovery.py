@@ -70,6 +70,9 @@ def world(rig, monkeypatch, tmp_path):
     assert admin.post("/api/integrations/webhooks", json={"name": "ERP", "url": "https://erp.partner-example.net/hooks",
                                                           "event_types": ["carrier.created"]}).status_code == 201
 
+    # The agent store: one proposal for a case (drafted from the audit, no model)
+    assert admin.post(f"/api/agent/cases/{DETENTION}/proposal", json={}).status_code == 201
+
     rig.sources = backup.Sources.from_locations(rig.locations, rig.state.user_db)
     rig.backups = tmp_path / "backups"
 

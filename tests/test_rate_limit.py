@@ -105,6 +105,7 @@ def test_the_rules_cover_the_expensive_and_sensitive_operations():
         ("POST", "/api/auth/login"): "sign_in",
         ("POST", "/api/chat"): "assistant",
         ("POST", "/api/assistant"): "assistant",
+        ("POST", "/api/agent/cases/SHJ1|invoice/proposal"): "assistant",
         ("POST", "/api/ingestion/upload"): "documents",
         ("POST", "/api/ingestion/7/retry"): "documents",
         ("POST", "/api/documents/replace"): "documents",

@@ -1,6 +1,6 @@
 # Threat model
 
-What LogiDoc-RAG protects, from whom, how, and what is left. It covers release `1.0.0-rc.1` as deployed by
+What LogiDoc-RAG protects, from whom, how, and what is left. It covers release `1.1.0-rc.1` as deployed by
 [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md): one server process behind an HTTPS reverse proxy.
 
 It is a design review by the author, not an independent assessment. A penetration test is still open
@@ -44,7 +44,7 @@ internet --1--> proxy (TLS) --2--> application --3--> disk (data, index, cache, 
 
 | Threat | Control | Tested | Residual |
 |---|---|---|---|
-| Reading data without an account | Every operation except five needs a session (health, readiness, session state, sign-in, sign-out) | `test_api_authorization.py`, all 126 operations | None known |
+| Reading data without an account | Every operation except five needs a session (health, readiness, session state, sign-in, sign-out) | `test_api_authorization.py`, all 130 operations | None known |
 | A reviewer doing an administrator's work | A permission on every operation, checked before the request is read | The same, as a reviewer | Both roles read every shipment by design: there is no per-shipment access control |
 | Password guessing | Account lockout (5 failures, 15 minutes); 10 failed sign-ins a minute per client address; scrypt hashes; 12-character minimum | `test_api.py`, `test_rate_limit.py` | No second factor |
 | A stolen session cookie | HttpOnly, Secure, SameSite=Strict; 30-minute idle and 8-hour lifetime; sign-out and deactivation end it server-side; only a hash of the token is stored | `test_api.py` | A cookie stolen from a compromised browser works until it expires |
@@ -64,6 +64,7 @@ internet --1--> proxy (TLS) --2--> application --3--> disk (data, index, cache, 
 | A PDF crafted to exploit the parser | PyMuPDF is pinned and audited for known vulnerabilities in CI; only text is read, nothing is rendered or executed; only administrators upload | `pip-audit` in CI | **An unknown parser vulnerability would run in the server process.** There is no sandbox |
 | Path traversal through a file name | Names are chosen from the server's own listing; no route takes a path | `test_api.py` | None known |
 | Text that instructs the assistant (prompt injection) | The assistant answers from the audit's structured results with citations; its text is labelled as generated and never changes an audit result; injection cases are in the evaluation suite | `evaluate_assistant.py` in CI | A crafted document can still make a generated answer misleading. Verified findings are unaffected |
+| A document field that instructs the back-office agent (a crafted carrier name or finding reaching its prompt) | The model can only pick one of the actions the policy allows for the case and reword one paragraph; wording with a figure the audit did not produce, a link, an address, a document name or a commitment is discarded; the request, the documents and the subject are fixed text; nothing is sent and a person approves every message | `test_backoffice_agent.py` | A reworded paragraph can still be misleading in words alone: the approver reads it. The model's judgement was tried by hand on three cases only |
 | Formulas in text reaching a spreadsheet | Every CSV cell is neutralised | `test_reporting.py`, `test_exceptions_csv.py` | None known |
 
 ### Integrity of the audit

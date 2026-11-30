@@ -78,6 +78,71 @@
         "title": "ActionResult",
         "type": "object"
       },
+      "AgentDecision": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "AgentDecision",
+        "type": "object"
+      },
+      "AgentProposalRequest": {
+        "properties": {
+          "use_model": {
+            "default": false,
+            "description": "Let the local language model choose among the allowed actions and reword the message; its output is checked, and discarded if it fails.",
+            "title": "Use Model",
+            "type": "boolean"
+          }
+        },
+        "title": "AgentProposalRequest",
+        "type": "object"
+      },
       "Alert": {
         "properties": {
           "first_seen": {
@@ -13081,6 +13146,156 @@
           }
         },
         "summary": "Verify History"
+      }
+    },
+    "/api/agent/cases": {
+      "get": {
+        "description": "Every open case (unresolved exceptions, shipments with a missing document)\nwith the action the policy allows and its latest proposal, if any. A read:\nnothing is written and no model is called.",
+        "operationId": "cases_api_agent_cases_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Cases"
+      }
+    },
+    "/api/agent/cases/{case_key}/proposal": {
+      "post": {
+        "description": "The agent works one case: it reads the facts with its tools, chooses an\nallowed action, drafts the message and checks it. The proposal is stored\nas pending (replacing the case's earlier pending one) and returned with\nits trace. 404 when the case does not exist or is closed.",
+        "operationId": "propose_api_agent_cases__case_key__proposal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_key",
+            "required": true,
+            "schema": {
+              "title": "Case Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentProposalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Propose"
+      }
+    },
+    "/api/agent/proposals/{proposal_id}": {
+      "get": {
+        "operationId": "proposal_detail_api_agent_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Proposal Detail"
+      }
+    },
+    "/api/agent/proposals/{proposal_id}/decision": {
+      "post": {
+        "description": "A person's decision on a pending proposal. approved: the message as\nproposed, or with the subject and body given (the person's own wording is\nkept as the final text). rejected: a note is required. 409 when the\nproposal was already decided, or the audit changed since it was made.\nNothing is sent: the approved text is kept for the person to send.",
+        "operationId": "decide_api_agent_proposals__proposal_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide"
       }
     },
     "/api/assistant": {

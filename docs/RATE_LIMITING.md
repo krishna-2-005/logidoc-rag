@@ -11,7 +11,7 @@ seconds. Paths are matched after `/api/v1/...` is resolved to `/api/...`, so bot
 | Rule | Operations | Limit | Per |
 |---|---|---|---|
 | `sign_in` | `POST /api/auth/login` | 10 **failed** attempts a minute | client address |
-| `assistant` | `POST /api/chat`, `POST /api/assistant` | 20 a minute | session |
+| `assistant` | `POST /api/chat`, `POST /api/assistant`, `POST /api/agent/cases/{case_key}/proposal` | 20 a minute | session |
 | `documents` | upload, retry, replace, reprocess, remove | 30 a minute | session |
 | `audit_jobs` | extraction run and recompute, recording a run, controlled re-audit, backups and their verification, history verification, integration sync, test and job runs, webhook test | 30 a minute | session |
 | `exports` | report CSV and PDF downloads: `/api/reporting/{report}.csv` and `.pdf`, `/api/reports/...`, `/api/trends/export.csv` | 60 a minute | session |
