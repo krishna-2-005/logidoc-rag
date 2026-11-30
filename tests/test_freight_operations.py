@@ -28,7 +28,7 @@ import review_store
 from auth import UserStore
 from authz import ADMIN, PermissionDenied, Principal
 from exception_workflow import ExceptionWorkflow
-from review_store import DISPUTED, IN_REVIEW, OPEN, RESOLVED, WAIVED, Policy, ReviewError, ReviewStore
+from review_store import DISPUTED, OPEN, RESOLVED, WAIVED, Policy, ReviewError, ReviewStore
 from test_api import PASSWORD, Rig
 from test_freight_audit import SHIPMENT, charge, invoice, rate, write_contracted_shipment
 

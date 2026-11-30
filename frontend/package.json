@@ -1,7 +1,7 @@
 {
   "name": "logidoc-frontend",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "LogiDoc-RAG web interface (React, TypeScript, Vite, Tailwind CSS). Talks to the FastAPI layer in src/api; it never calculates an audit.",
   "scripts": {
@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "size": "node scripts/check-bundle.mjs",
+    "e2e": "playwright test",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -29,6 +30,7 @@
     "tailwind-merge": "^3.7.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",

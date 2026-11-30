@@ -37,7 +37,7 @@ with stubbed_services():
     from shipment_identity import identifier_collisions, identifier_key, separator_positions
 
 from rag_scope import SCOPE_ABSTAINED, SCOPE_OK, resolve_scope
-from test_reconciliation_consistency import chunk, documents
+from test_reconciliation_consistency import documents
 
 
 # ============================================================

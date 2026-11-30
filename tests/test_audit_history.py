@@ -23,7 +23,7 @@ for path in (PROJECT_ROOT, PROJECT_ROOT / "src", PROJECT_ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from test_audit_analytics import A, B, C, clean, edit, snapshot  # noqa: E402
+from test_audit_analytics import A, B, clean, edit, snapshot  # noqa: E402
 from test_reconciliation_consistency import documents, drop  # noqa: E402
 
 import audit_analytics as analytics  # noqa: E402

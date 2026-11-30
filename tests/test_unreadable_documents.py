@@ -486,7 +486,6 @@ def test_shipment_intelligence_is_not_clear(workspace, broken_file):
 def test_analytics_and_operations_show_the_warning_and_no_clean_shipment(workspace, broken_file, tmp_path):
 
     import config
-    import rag
     from streamlit.testing.v1 import AppTest
     from test_ingestion_manager import patched
 

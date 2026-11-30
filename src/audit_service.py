@@ -278,6 +278,11 @@ class Locations:
 
         return Path(self.raw_dir).parent / "cache" / "page_text.cache"
 
+    def agent_path(self):
+        """The back-office agent's proposals and their decisions (agent_store): next to the raw folder."""
+
+        return Path(self.raw_dir).parent / "agent_proposals.sqlite3"
+
     def carrier_registry_path(self):
         """The carrier master data: its own setting, or next to the raw folder."""
 

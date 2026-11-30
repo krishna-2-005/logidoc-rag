@@ -228,6 +228,24 @@ def test_deactivating_an_account_ends_its_session_at_once(rig):
     assert client.get("/api/overview").status_code == 401
 
 
+def test_signing_in_never_adopts_a_session_value_the_client_brought(rig):
+    """Session fixation: a cookie planted before sign-in is replaced by a new token, and is itself no session."""
+
+    planted = "attacker-chosen-session-value"
+    client = rig.client()
+    client.cookies.set(SESSION_COOKIE, planted)
+
+    reply = client.post("/api/auth/login", json={"username": "bob", "password": PASSWORD})
+
+    assert reply.status_code == 200
+    issued = reply.cookies.get(SESSION_COOKIE)
+    assert issued and issued != planted and len(issued) >= 32
+
+    other = rig.client()
+    other.cookies.set(SESSION_COOKIE, planted)
+    assert other.get("/api/exceptions").status_code == 401
+
+
 def test_a_forged_or_empty_cookie_is_not_a_session(rig):
 
     for cookie in ("", "x" * 43, "../../etc/passwd", "' OR 1=1 --"):

@@ -57,7 +57,7 @@ import ingestion_manager
 import rag
 import vector_store
 from consistency_report import check_destination
-from ingestion_journal import JOURNAL_FILENAME, read_journal
+from ingestion_journal import read_journal
 from ingestion_manager import HASH_METADATA_KEY, calculate_sha256
 from intelligence_service import analyze_shipment
 from isolation import sample_workspace

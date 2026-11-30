@@ -8,8 +8,6 @@ Explicit migration and schema 5 aliases (docs/SCHEMA_V5_ALIAS_DESIGN.md). Synthe
     requests    GET and write requests never migrate; a store awaiting its migration answers 503
 """
 
-import hashlib
-import importlib
 import inspect
 import sqlite3
 import sys

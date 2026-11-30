@@ -32,11 +32,11 @@ from migration_support import upgrade  # noqa: E402
 import extraction_store as store_module  # noqa: E402
 from assistant import UNAVAILABLE_NOTE, Assistant  # noqa: E402
 from auth import UserStore  # noqa: E402
-from authz import ADMIN, Principal  # noqa: E402
+from authz import ADMIN  # noqa: E402
 from extraction_store import ExtractionStore  # noqa: E402
 from test_api import A, B, PASSWORD, Rig  # noqa: E402
 from test_correction_aware_audit import (  # noqa: E402
-    ALICE, BOB, BOL_A, DAVE, INVOICE_A, POD_A, REASON, add_shipment, corpus_pdf, extract, propose, record_run, v3_store,
+    ALICE, BOB, DAVE, POD_A, REASON, corpus_pdf, extract, propose, record_run, v3_store,
 )
 
 SENTINEL = "ZQX-SENTINEL-9031"

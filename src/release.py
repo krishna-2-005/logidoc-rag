@@ -17,7 +17,7 @@ The running server reports it to signed-in users (GET /api/settings,
 
 import re
 
-VERSION = "1.0.0-rc.1"
+VERSION = "1.1.0-rc.1"
 
 PATTERN = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?$")
 

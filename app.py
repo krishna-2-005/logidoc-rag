@@ -67,7 +67,6 @@ from audit_analytics import (
     with_reviews,
 )
 from review_store import (
-    DISMISSED,
     STATUS_LABELS,
     STATUSES,
     Policy,

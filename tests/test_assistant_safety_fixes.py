@@ -18,7 +18,6 @@ for path in (PROJECT_ROOT, PROJECT_ROOT / "src", PROJECT_ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-import assistant as assistant_module  # noqa: E402
 import assistant_tools as tools  # noqa: E402
 from assistant import READ_ONLY, Assistant  # noqa: E402
 from authz import Principal  # noqa: E402

@@ -41,7 +41,8 @@ REQUIRED_DOCUMENTS = (
 # Paths that must be ignored by git wherever the data folder is the project's own
 NEVER_COMMITTED = (
     "data/cache/page_text.cache", "data/audit_reviews.sqlite3", "data/audit_history.sqlite3", "data/auth.sqlite3",
-    "data/extractions.sqlite3", "data/integrations.sqlite3", "data/raw/example.pdf", "chroma_db/chroma.sqlite3",
+    "data/extractions.sqlite3", "data/integrations.sqlite3", "data/agent_proposals.sqlite3",
+    "data/raw/example.pdf", "chroma_db/chroma.sqlite3",
     "backups/logidoc-example/manifest.json", ".env",
 )
 

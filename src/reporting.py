@@ -44,7 +44,7 @@ import csv
 import io
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import date, datetime
 
 import audit_analytics as analytics
 import carrier_intelligence as carriers_module

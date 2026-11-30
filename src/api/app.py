@@ -48,7 +48,7 @@ import config
 import metrics
 import migration_guard
 import readiness
-from api import (routes_assistant, routes_audit, routes_audit_review, routes_auth, routes_carriers, routes_extraction,
+from api import (routes_agent, routes_assistant, routes_audit, routes_audit_review, routes_auth, routes_carriers, routes_extraction,
                  routes_ingestion, routes_integrations, routes_operations, routes_reporting, routes_risk, routes_workflow)
 from api.core import SESSION_COOKIE, ApiSettings, ApiState, csrf_guard
 from api.rate_limit import RULES, RateLimit
@@ -77,7 +77,7 @@ ROUTERS = (
     routes_auth.router, routes_audit.router, routes_workflow.router, routes_ingestion.router,
     routes_assistant.router, routes_extraction.router, routes_extraction.history_router,
     routes_carriers.router, routes_operations.router, routes_integrations.router, routes_audit_review.router,
-    routes_risk.router, routes_reporting.router,
+    routes_risk.router, routes_reporting.router, routes_agent.router,
 )
 
 

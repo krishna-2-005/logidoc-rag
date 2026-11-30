@@ -644,7 +644,7 @@ def rehearse(work, report_path=None):
         try:
             seen = walk(results, root, env, port, passwords)
         finally:
-            code = server.stop()
+            server.stop()
 
         output = (root / "logs" / "server-output.log").read_text(encoding="utf-8", errors="replace")
         results.check(2, "the server stops cleanly", "Application shutdown complete" in output and not port_open(port),
