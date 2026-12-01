@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { get, patch, post, postForm } from "@/lib/api"
 import type {
+  AgentCaseList,
+  AgentDecisionResult,
+  AgentProposal,
   AssistantReply,
   AuditRun,
   CarrierDetail,
@@ -441,3 +444,35 @@ export const useReportPreview = (report: ReportName | null, filters: ReportFilte
     enabled: report !== null,
     placeholderData: (previous) => previous,
   })
+
+// ---------------------------------------------------------------------------
+// Back-office agent: proposals a person approves, edits or rejects
+// ---------------------------------------------------------------------------
+
+/** The open cases with their allowed actions and latest proposal (a read: no model is called) */
+export const useAgentCases = (enabled: boolean) =>
+  useQuery({ queryKey: [AUDIT, "agent", "cases"], queryFn: () => get<AgentCaseList>("/api/agent/cases"), enabled })
+
+/** One proposal with the facts and the steps the agent took */
+export const useAgentProposal = (id: number | null) =>
+  useQuery({ queryKey: [AUDIT, "agent", "proposal", id], queryFn: () => get<AgentProposal>(`/api/agent/proposals/${id}`), enabled: id !== null })
+
+/** The agent works one case and stores a pending proposal (replacing the case's earlier pending one) */
+export const usePrepareProposal = () =>
+  useInvalidating(({ caseKey, useModel }: { caseKey: string; useModel: boolean }) =>
+    post<AgentProposal>(`/api/agent/cases/${encodeURIComponent(caseKey)}/proposal`, { use_model: useModel }),
+  )
+
+export interface ProposalDecisionInput {
+  id: number
+  decision: "approved" | "rejected"
+  note?: string
+  subject?: string
+  body?: string
+}
+
+/** A person approves a proposal (as written, or with their own wording) or rejects it. Nothing is sent. */
+export const useDecideProposal = () =>
+  useInvalidating(({ id, decision, note, subject, body }: ProposalDecisionInput) =>
+    post<AgentDecisionResult>(`/api/agent/proposals/${id}/decision`, { decision, note: note || undefined, subject, body }),
+  )

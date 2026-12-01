@@ -4,7 +4,7 @@ Every release of LogiDoc-RAG, newest first. Versions follow [Semantic Versioning
 is set in `src/release.py`, and this file's newest heading must name it (`scripts/check_release.py`). How a version
 is assigned and promoted: [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md), "Versions and promotion".
 
-## 1.1.0-rc.1 (2026-11-30)
+## 1.1.0-rc.1 (2026-12-01)
 
 Adds the back-office agent on top of 1.0.0-rc.1. Nothing else changes, and the assessment of that release
 ([docs/RELEASE_ACCEPTANCE_CHECKLIST.md](docs/RELEASE_ACCEPTANCE_CHECKLIST.md)) still stands: not ready for
@@ -14,6 +14,10 @@ production.
 
 - **New dependencies:** `langgraph` and `langchain-core` with what they require (19 pinned packages in
   `requirements.txt`). Install them before starting this release.
+- **`react-router-dom` 7.18.7** (from 7.18.4) in the web application, for two advisories the dependency
+  audit first reported on 2026-12-01 against 7.0.0 to 7.18.4 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj). Both name server-side rendering
+  and its data format; this application is a static build rendered in the browser. Updated all the same, so
+  that the dependency audit stays clean. Run `npm ci` before building.
 - **A new database, `data/agent_proposals.sqlite3`,** is created when the first proposal is asked for. It is part
   of every backup made from this release on. Nothing existing is migrated.
 
@@ -31,6 +35,12 @@ production.
 - A proposal made before the audit changed cannot be approved, and a decided proposal is never changed or deleted.
 - Four operations under `/api/agent`, open to reviewers and administrators; asking for a proposal shares the
   assistant's rate limit.
+- **Agent Inbox**, a new page of the web application: the open cases by stage, and for each one the proposed
+  action, the steps the agent took with what each tool returned, the facts it used, and the draft to approve as
+  written, approve with edits, or reject with a reason. An approved message is shown to copy; the page says that
+  nothing was sent. An open exception links to its case from the Exception Center.
+- **A one-command demo**, `python scripts/demo.py`: the real server on a new folder of three synthetic shipments,
+  with two demo accounts, and a three-minute path through it in [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).
 
 ## 1.0.0-rc.1 (2026-11-20)
 

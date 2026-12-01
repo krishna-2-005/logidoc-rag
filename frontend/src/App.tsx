@@ -9,6 +9,7 @@ import { Login } from "@/pages/Login"
 
 // Every page is its own chunk, fetched when its route is first opened (the sign-in page and the shell are in
 // the first load). AppShell wraps the routed page in a RouteBoundary: a loading state, and an error on failure.
+const AgentInbox = lazy(() => import("@/pages/AgentInbox").then((module) => ({ default: module.AgentInbox })))
 const Assistant = lazy(() => import("@/pages/Assistant").then((module) => ({ default: module.Assistant })))
 const CarrierIntelligence = lazy(() => import("@/pages/CarrierIntelligence").then((module) => ({ default: module.CarrierIntelligence })))
 const CarrierLinks = lazy(() => import("@/pages/CarrierLinks").then((module) => ({ default: module.CarrierLinks })))
@@ -79,6 +80,7 @@ export default function App() {
         <Route path="freight-audit/:id" element={<FreightAudit />} />
         <Route path="invoices" element={<Invoices />} />
         <Route path="exceptions" element={<Exceptions />} />
+        <Route path="agent" element={<AgentInbox />} />
         <Route path="history" element={<AuditHistory />} />
         <Route path="carriers" element={<CarrierIntelligence />} />
         <Route path="risk" element={<Risk />} />
