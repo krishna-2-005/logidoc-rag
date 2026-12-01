@@ -118,11 +118,19 @@ test("the exception center lists what the audit flagged", async ({ page }) => {
 })
 
 test("the agent drafts a carrier message for a flagged charge and a reviewer approves it", async ({ page }) => {
-  await signIn(page, "bob")
-  await menu(page).getByRole("link", { name: "Agent Inbox" }).click()
-  await expect(page.getByRole("heading", { name: "Agent Inbox", exact: true })).toBeVisible()
+  const openException = async () => {
+    await page.goto("/exceptions")
+    await page.getByRole("button", { name: new RegExp(`Open .*Fuel surcharge of ${NEW_SHIPMENT}`, "i") }).click()
+  }
 
-  await page.getByRole("list", { name: "Cases" }).getByRole("button", { name: /Fuel surcharge/i }).filter({ hasText: NEW_SHIPMENT }).click()
+  // From the exception itself to its case in the inbox
+  await signIn(page, "bob")
+  await openException()
+  await page.getByRole("link", { name: "Have the agent draft the carrier message" }).click()
+  await expect(page.getByRole("heading", { name: "Agent Inbox", exact: true })).toBeVisible()
+  await expect(menu(page).getByRole("link", { name: "Agent Inbox" })).toHaveAttribute("aria-current", "page")
+  await expect(page.getByRole("list", { name: "Cases" }).getByRole("button", { name: /Fuel surcharge/i }).filter({ hasText: NEW_SHIPMENT })).toHaveAttribute("aria-current", "true")
+
   await page.getByRole("button", { name: "Prepare a proposal" }).click()
 
   // The draft names the shipment and states the audit's amounts; the steps and the checks are shown
@@ -148,6 +156,10 @@ test("the agent drafts a carrier message for a flagged charge and a reviewer app
     data: { decision: "rejected", note: "A second decision." },
   })
   expect(again.status()).toBe(409)
+
+  // The exception's own history holds the approval, by the person who gave it
+  await openException()
+  await expect(page.getByText(/Carrier message approved \(agent proposal \d+\)/)).toBeVisible()
 })
 
 test("the risk page scores the shipments", async ({ page }) => {

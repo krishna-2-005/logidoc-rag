@@ -14,8 +14,8 @@ production.
 
 - **New dependencies:** `langgraph` and `langchain-core` with what they require (19 pinned packages in
   `requirements.txt`). Install them before starting this release.
-- **`react-router-dom` 7.18.7** (from 7.18.4) in the web application, for two advisories published on
-  2026-12-01 against 7.0.0 to 7.18.4 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj). Both name server-side rendering
+- **`react-router-dom` 7.18.7** (from 7.18.4) in the web application, for two advisories the dependency
+  audit first reported on 2026-12-01 against 7.0.0 to 7.18.4 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj). Both name server-side rendering
   and its data format; this application is a static build rendered in the browser. Updated all the same, so
   that the dependency audit stays clean. Run `npm ci` before building.
 - **A new database, `data/agent_proposals.sqlite3`,** is created when the first proposal is asked for. It is part

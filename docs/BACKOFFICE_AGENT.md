@@ -176,8 +176,9 @@ then the draft (template, checks passed).
   facts and checks shown; approving as written and with edits; a rejection needing its reason; the refusal after
   the audit changed; an escalation offering nothing to approve; a read-only role; the stages; the menu entry.
 - **Automated, a real browser (Microsoft Edge, the built application, the real server, synthetic data):** a
-  reviewer opens the Agent Inbox, prepares a proposal for a charge billed above its contract, sees the amounts,
-  the steps and the passed checks, approves it, and the server refuses a second decision.
+  reviewer opens an exception, follows its link to the case in the Agent Inbox, prepares a proposal for the charge
+  billed above its contract, sees the amounts, the steps and the passed checks, and approves it; the server
+  refuses a second decision, and the exception's history shows the approval.
 - **By hand, once, with the real local model** (`nemotron-3-nano:4b` through Ollama, synthetic shipments, this
   development machine): three cases. The model chose the policy's action each time. Its wording was used for two;
   for the third it returned no usable paragraph, and the template was kept. A proposal took 6 to 11 seconds once
