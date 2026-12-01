@@ -12,10 +12,23 @@ const NEW_SHIPMENT = "SHJ-2026-101"
 
 const menu = (page: Page) => page.getByRole("navigation", { name: "Main" })
 
-/** With E2E_SCREENSHOTS=<folder>, saves a picture of the screen (for the documentation); otherwise nothing. */
-async function shot(page: Page, name: string) {
+/**
+ * With E2E_SCREENSHOTS=<folder>, saves a picture of the screen (for the documentation); otherwise nothing.
+ * whole: the window is made as tall as the page for the picture, so the fixed menu is drawn once and in full;
+ * otherwise the picture is what the window shows.
+ */
+async function shot(page: Page, name: string, whole = true) {
   const folder = process.env.E2E_SCREENSHOTS
-  if (folder) await page.screenshot({ path: path.join(folder, `${name}.png`), fullPage: true })
+  const size = page.viewportSize()
+  if (!folder || !size) return
+
+  // The status in the top bar is read a moment after the page: wait for it, but a picture is not worth failing for
+  await page.getByText("All systems ready").waitFor({ timeout: 5000 }).catch(() => undefined)
+
+  const height = whole ? await page.evaluate(() => document.documentElement.scrollHeight) : size.height
+  await page.setViewportSize({ width: size.width, height: Math.max(size.height, height) })
+  await page.screenshot({ path: path.join(folder, `${name}.png`) })
+  await page.setViewportSize(size)
 }
 
 /** Signs in; with the right password it returns once the application is shown (the session exists). */
@@ -92,6 +105,7 @@ test("the freight audit shows the charge billed above its contract", async ({ pa
 
   await expect(page.getByRole("heading", { name: "Freight Audit", exact: true })).toBeVisible()
   await expect(page.getByText(/Fuel surcharge/i).first()).toBeVisible()
+  await shot(page, "freight-audit")
 })
 
 test("the exception center lists what the audit flagged", async ({ page }) => {
@@ -100,6 +114,7 @@ test("the exception center lists what the audit flagged", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Exception Center", exact: true })).toBeVisible()
   await expect(page.getByText(NEW_SHIPMENT).first()).toBeVisible()
+  await shot(page, "exception-center")
 })
 
 test("the agent drafts a carrier message for a flagged charge and a reviewer approves it", async ({ page }) => {
@@ -160,6 +175,8 @@ test("a report downloads as CSV and PDF", async ({ page }) => {
 test("deep links open directly, the menu navigates and an unknown address returns to the overview", async ({ page }) => {
   await signIn(page, "alice")
   await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible()
+  await expect(page.getByText(NEW_SHIPMENT).first()).toBeVisible()
+  await shot(page, "overview", false)
 
   await page.goto("/invoices")
   await expect(page.getByRole("heading", { name: "Invoice Register", exact: true })).toBeVisible()

@@ -1,15 +1,101 @@
 # LogiDoc-RAG
 
-Question answering, reconciliation and exception reporting over freight
-documents (Bills of Lading, Proofs of Delivery and freight invoices),
-running locally with Ollama and ChromaDB.
+Freight back-office work on a shipment's paperwork: it reads the bills of lading, proofs of delivery, invoices
+and rate confirmations, audits them against each other, shows the document behind every finding, and prepares
+the next step (the message to the carrier) for a person to approve. It runs locally, with Ollama and ChromaDB.
 
-**Intended users:** logistics and freight-audit staff who need to check a
-shipment's paperwork quickly ("How many pieces were delivered?", "Was it
-late?", "Does the invoice match?") and see the exact document behind each
-answer.
+**For:** logistics back-office and freight-audit teams who check a shipment's paperwork ("How many pieces were
+delivered?", "Was it late?", "Does the invoice match the rate confirmation?") and then have to act on what they
+find.
 
-**Status:** prototype. See [Limitations](#limitations).
+**Status:** a release candidate built and tested on synthetic documents, not yet run in production. See
+[What this is not](#what-this-is-not) and [Limitations](#limitations).
+
+![The Agent Inbox: the proposed action, the steps the agent took, the facts it used and the draft message](docs/images/agent-inbox-proposal.png)
+
+## What it does
+
+| Back-office task | What the application does | Where |
+|---|---|---|
+| Document collection | Takes PDFs in, validates and classifies them by content, rejects duplicates, and says which shipment is missing which document | *Document Intelligence*, *Document Completeness* |
+| Reconciliation | Compares bill of lading, proof of delivery and invoice: pieces, delivery date, invoice arithmetic. Calculated in Python, never by a language model | *Shipment Explorer*, *Overview* |
+| Invoice audit | Checks every invoice charge against the rate confirmation under tolerance rules, and flags charges nobody agreed to and duplicate invoice numbers | *Freight Audit*, *Invoice Register* |
+| Exception handling | Each finding is an exception with an owner, a state, evidence and a history that cannot be edited | *Exception Center* |
+| Carrier communication | An agent drafts the dispute, the request for a document or the shortage notice, with the amounts and documents cited. A person approves, edits or rejects it. Nothing is sent | *Agent Inbox* |
+| Questions about a shipment | Answers with citations from the shipment's own documents, and declines when the documents do not say | *AI Assistant* |
+| Reporting | Reports on discrepancies and exceptions as CSV and PDF, a risk score per shipment, and recorded audit history that can be reopened as it was | *Reports*, *Shipment Risk*, *Audit History* |
+| Connecting to other systems | A versioned HTTP API, signed webhooks, scheduled jobs, and a TMS/ERP framework (a sandbox only) | *Integrations* |
+
+![The overview: shipments, discrepancies and where they come from](docs/images/overview.png)
+
+## Try it
+
+With Python, the requirements and the built web application in place ([Setup](#setup-windows-powershell)):
+
+```powershell
+python scripts/demo.py
+```
+
+It starts the real server on a new folder of three synthetic shipments, prints two demo accounts and opens the
+browser. Nothing of your own data is opened. A three-minute path through it is in
+[docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).
+
+## How it is built
+
+```mermaid
+flowchart LR
+    PDF[PDF documents] --> ING[Ingestion<br/>validate, classify, index]
+    ING --> RAW[(Document folder)]
+    ING --> VEC[(ChromaDB<br/>vectors)]
+    RAW --> EXT[Structured extraction]
+    EXT --> AUD[Audit in Python<br/>reconciliation, freight audit]
+    AUD --> EXC[Exceptions<br/>review history]
+    AUD --> REP[Reports and<br/>audit history]
+    EXC --> AGT[Back-office agent<br/>LangGraph, tools, guardrails]
+    AGT --> INB[Agent Inbox<br/>a person decides]
+    VEC --> AST[Assistant<br/>scoped retrieval, grounded answers]
+    AUD --> AST
+    LLM[Ollama<br/>local models] -.-> ING
+    LLM -.-> AST
+    LLM -. optional .-> AGT
+```
+
+- **Backend:** Python, FastAPI (every route also under `/api/v1`), SQLite stores with versioned migrations,
+  ChromaDB, Ollama for embeddings and the language model. **Frontend:** React and TypeScript.
+- **The numbers come from code, not from a model.** Quantities, dates, invoice sums and contract comparisons are
+  calculated in Python from extracted fields. The language model words answers and may reword one paragraph of
+  an agent draft; what it writes is checked against the audit and discarded when it does not hold.
+- **The agent** is a LangGraph graph over LangChain tools: investigate, decide (a policy lists the allowed
+  actions), draft, check. It works with no model at all, and never sends or changes anything
+  ([docs/BACKOFFICE_AGENT.md](docs/BACKOFFICE_AGENT.md)).
+
+## How it is checked
+
+- More than 2,500 Python tests and 295 frontend tests, plus ten flows driven in a real browser, run in CI on
+  Python 3.10 and 3.12 with a lint, a dependency vulnerability audit and a release-consistency check.
+- Every API operation is called without a session, as a reviewer and as an administrator
+  ([docs/API_PERMISSIONS.md](docs/API_PERMISSIONS.md)); the threats considered and what is left open are in
+  [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- Backups are verified and restores rehearsed; database upgrades only run with a fresh verified backup
+  ([docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md)).
+- An honest list of what passed, what failed and what nobody has verified:
+  [docs/RELEASE_ACCEPTANCE_CHECKLIST.md](docs/RELEASE_ACCEPTANCE_CHECKLIST.md).
+
+## What this is not
+
+- **Not in production.** Everything was built and tested on synthetic documents made for this project. No real
+  carrier, customer or shipment data is in the repository.
+- **Not an e-mail system.** The agent drafts; a person copies the approved text into their own mail. There is no
+  mail, carrier-portal or claims-system integration.
+- **Not connected to a real TMS or ERP.** The integration framework has a sandbox connector only.
+- **Not a scanner.** PDFs must contain text: there is no OCR, so a scanned image is reported as unreadable.
+- **Not a judge of who owes what.** A mismatch is a finding about the documents, with the evidence. Whether to
+  pay, dispute or claim is a person's decision.
+- **Not measured at scale.** It runs as one server process with local models; the performance targets for large
+  volumes are not met yet ([docs/PERFORMANCE_BASELINE.md](docs/PERFORMANCE_BASELINE.md)).
+
+The rest of this page is the reference: how each part works, how to set it up and run it, the evaluations, and
+the detailed limitations.
 
 ## How it works
 
@@ -915,9 +1001,9 @@ The React interface is served by `python src/api/serve.py` (see "HTTP API"
 above). Run one of the two writers at a time on one data folder: do not
 upload or change documents in Streamlit while the API server runs.
 
-For a presentation, follow [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md): it
-runs the API on an empty demo folder (`LOGIDOC_DATA_DIR`,
-`LOGIDOC_CHROMA_DIR`), so your own documents are never touched.
+For a presentation, run `python scripts/demo.py` and follow
+[docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md): the demo runs on a new folder of
+synthetic shipments, so your own documents are never touched.
 
 ### Smoke test
 

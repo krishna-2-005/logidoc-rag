@@ -35,6 +35,8 @@ production.
   action, the steps the agent took with what each tool returned, the facts it used, and the draft to approve as
   written, approve with edits, or reject with a reason. An approved message is shown to copy; the page says that
   nothing was sent. An open exception links to its case from the Exception Center.
+- **A one-command demo**, `python scripts/demo.py`: the real server on a new folder of three synthetic shipments,
+  with two demo accounts, and a three-minute path through it in [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).
 
 ## 1.0.0-rc.1 (2026-11-20)
 

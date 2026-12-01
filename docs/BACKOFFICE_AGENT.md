@@ -122,6 +122,8 @@ exceptions; preparing and deciding need the permission to work them.
 - **After approval** the message is read-only with a *Copy the message* button, and the page says that nothing
   was sent. If the audit changed meanwhile, the refusal is shown with a button to prepare a new proposal.
 
+![An approved proposal: the steps, the facts, and the message to copy](images/agent-inbox-approved.png)
+
 ## 6. API
 
 Both `/api/agent/...` and `/api/v1/agent/...`. Permissions are those of working an exception.

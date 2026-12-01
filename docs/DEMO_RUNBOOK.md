@@ -1,8 +1,53 @@
 # LogiDoc-RAG demo runbook
 
-A short, safe path through the application for a live presentation. Everything here uses the two
-synthetic sample shipments in `tests/fixtures/` and a separate demo folder, so no real or private
-document is involved and the project's own `data/` and `chroma_db/` are not touched.
+A short, safe path through the application for a live presentation. Everything here uses synthetic
+sample shipments and a separate demo folder, so no real or private document is involved and the
+project's own `data/` and `chroma_db/` are not touched.
+
+**The short way** is the next section: one command and a three-minute path that ends with the agent's
+draft being approved. Sections 1 to 6 are the longer, manual path (an empty start, uploading on stage,
+the dashboard in detail).
+
+## The three-minute demo
+
+```powershell
+cd D:\LogiDoc-RAG
+.\venv\Scripts\python.exe scripts\demo.py
+```
+
+It needs the built web application (`npm run build` in `frontend\`, once). It starts the real server on
+a new folder with three synthetic shipments (ten PDFs), prints two accounts (`alice`, an administrator,
+and `bob`, a reviewer) with the demo's password, and opens the browser. With Ollama running, the
+documents are indexed for the AI Assistant; without it everything below still works, because the audit
+and the agent's default drafts use no model. Stop with Ctrl+C; the folder is left in place and its path
+is printed.
+
+Run on 2026-12-01 (with `--port 8011 --no-browser`, Ollama running): 10 of 10 documents indexed, 3 shipments,
+6 open exceptions, 6 cases in the Agent Inbox, readiness `ready`.
+
+| Time | Where | What to show | What to say |
+|---|---|---|---|
+| 0:00 | Sign in as `bob` | The reviewer's menu: no administrator pages | Two roles; every operation is checked on the server |
+| 0:15 | **Overview** | 3 shipments; one with discrepancies, one needing review | Every number here is calculated in code from the documents, not written by a model |
+| 0:40 | **Freight Audit**, shipment SHJ-2026-101 | Fuel surcharge billed 200.00, rate confirmation 180.00; a detention charge that is not on the rate confirmation | The invoice is checked line by line against the contract, with the page of each document |
+| 1:10 | **Exception Center** | The six exceptions; open *Freight audit: Fuel surcharge*, then *Have the agent draft the carrier message* | Each finding is a case with an owner and a history |
+| 1:25 | **Agent Inbox** | *Prepare a proposal*. Then, top to bottom: the action chosen, the three tool calls (open one to show what it returned), the facts and documents, *Checks passed*, the draft | The agent investigates with tools, picks an action its policy allows, drafts, and checks its own draft. The amounts and the documents in the message come from the audit |
+| 2:10 | The draft | Change one sentence: the button becomes *Approve with my edits*. Approve | A person always decides. Both texts are kept: what the agent proposed and what was approved |
+| 2:30 | After approval | *Nothing was sent*, *Copy the message* | It prepares; it never acts. Sending stays with the person |
+| 2:40 | **Exception Center**, the same exception | Its history now holds the approval, by `bob` | The decision is part of the exception's record |
+| 2:50 | Close | The *What this is not* list in the README | Synthetic data, no mail integration, no real TMS: what it would take next |
+
+The screens at 0:40 and 1:10:
+
+![Freight Audit: each invoice charge against the rate confirmation](images/freight-audit.png)
+
+![Exception Center: the exceptions by category, severity and review state](images/exception-center.png)
+
+If there is a minute more, and Ollama is running: on another case tick *Let the local language model
+choose the action and reword the finding* and prepare again. The first call loads the model and can take
+a minute or two, so do it once before the presentation. The model may only reword the statement of the
+finding; if its wording adds a figure, a link, a document name or a commitment, the step list shows the
+guardrail that discarded it.
 
 ## 1. Before the presentation (10 minutes)
 
