@@ -105,7 +105,24 @@ send the message and does not resolve the exception: sending is the person's ste
 
 The store is part of every backup and restore, and is git-ignored.
 
-## 5. API
+## 5. In the web application
+
+The *Agent Inbox* page (menu: Audit) is where a person works the proposals. It needs the permission to see
+exceptions; preparing and deciding need the permission to work them.
+
+- **The cases**, by stage: to prepare, awaiting your decision, decided. An open exception in the Exception Center
+  links to its case.
+- **Prepare a proposal** runs the agent on the selected case. A checkbox lets the local model choose the action
+  and reword the finding; it is off by default.
+- **The proposal** shows the action and why, whether the policy or the model chose it, whether the checks
+  passed, each step the agent took (with what each tool returned, one click away), the facts and documents it
+  used, and the draft.
+- **The draft is editable.** *Approve as written* sends only the decision; once the text is changed the button
+  reads *Approve with my edits* and the person's text is what is approved. *Reject* asks for a reason.
+- **After approval** the message is read-only with a *Copy the message* button, and the page says that nothing
+  was sent. If the audit changed meanwhile, the refusal is shown with a button to prepare a new proposal.
+
+## 6. API
 
 Both `/api/agent/...` and `/api/v1/agent/...`. Permissions are those of working an exception.
 
@@ -120,7 +137,7 @@ Asking for a proposal shares the assistant's rate limit (20 a minute per session
 
 A case key is an exception's key (`SHJ2026101|freight-fuel-surcharge`), or `<shipment key>|missing-documents`.
 
-## 6. Example
+## 7. Example
 
 The audit: on invoice INV-101 the fuel surcharge is 200.00, and the rate confirmation says 180.00. The proposal
 (template wording, no model):
@@ -146,13 +163,19 @@ Freight Audit Team
 Its trace: `get_exception`, `get_shipment`, `get_charge`, then the decision (`dispute_charge`, by the policy),
 then the draft (template, checks passed).
 
-## 7. What was verified, and how
+## 8. What was verified, and how
 
 - **Automated (35 tests, scripted models, no network):** the right action for each kind of case; the amounts and
   both documents in a dispute; closed and unknown cases refused; each guardrail, with a model answer built to
   break it; a model that is down; nothing but the finding read from a model's answer; the store's rules, including
   the triggers; the API with a reviewer's session; the stale check after a corrected invoice; the note in the
   review history; that reading the cases creates no file; that the store is backed up and verifies.
+- **Automated, the page (14 tests in a simulated browser):** preparing with and without the model; the steps,
+  facts and checks shown; approving as written and with edits; a rejection needing its reason; the refusal after
+  the audit changed; an escalation offering nothing to approve; a read-only role; the stages; the menu entry.
+- **Automated, a real browser (Microsoft Edge, the built application, the real server, synthetic data):** a
+  reviewer opens the Agent Inbox, prepares a proposal for a charge billed above its contract, sees the amounts,
+  the steps and the passed checks, approves it, and the server refuses a second decision.
 - **By hand, once, with the real local model** (`nemotron-3-nano:4b` through Ollama, synthetic shipments, this
   development machine): three cases. The model chose the policy's action each time. Its wording was used for two;
   for the third it returned no usable paragraph, and the template was kept. A proposal took 6 to 11 seconds once
@@ -162,7 +185,7 @@ then the draft (template, checks passed).
 
 That hand trial is three cases, not a measurement of quality.
 
-## 8. What it does not do
+## 9. What it does not do
 
 - It does not send e-mail or call any outside system. There is no mail integration.
 - It does not resolve, dismiss or reassign an exception, and it does not change an amount.
@@ -172,4 +195,3 @@ That hand trial is three cases, not a measurement of quality.
 - It does not know the carrier's address or contact, and never writes one.
 - The model's judgement was not evaluated beyond the hand trial above. With a small local model, expect it to
   pick the default action almost always; the value of the model step is the rewording and the reason.
-- There is no screen for it yet in the web application: it is used through the API.

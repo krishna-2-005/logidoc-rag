@@ -12,6 +12,12 @@ const NEW_SHIPMENT = "SHJ-2026-101"
 
 const menu = (page: Page) => page.getByRole("navigation", { name: "Main" })
 
+/** With E2E_SCREENSHOTS=<folder>, saves a picture of the screen (for the documentation); otherwise nothing. */
+async function shot(page: Page, name: string) {
+  const folder = process.env.E2E_SCREENSHOTS
+  if (folder) await page.screenshot({ path: path.join(folder, `${name}.png`), fullPage: true })
+}
+
 /** Signs in; with the right password it returns once the application is shown (the session exists). */
 async function signIn(page: Page, user: string, password = PASSWORD) {
   await page.goto("/")
@@ -94,6 +100,39 @@ test("the exception center lists what the audit flagged", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Exception Center", exact: true })).toBeVisible()
   await expect(page.getByText(NEW_SHIPMENT).first()).toBeVisible()
+})
+
+test("the agent drafts a carrier message for a flagged charge and a reviewer approves it", async ({ page }) => {
+  await signIn(page, "bob")
+  await menu(page).getByRole("link", { name: "Agent Inbox" }).click()
+  await expect(page.getByRole("heading", { name: "Agent Inbox", exact: true })).toBeVisible()
+
+  await page.getByRole("list", { name: "Cases" }).getByRole("button", { name: /Fuel surcharge/i }).filter({ hasText: NEW_SHIPMENT }).click()
+  await page.getByRole("button", { name: "Prepare a proposal" }).click()
+
+  // The draft names the shipment and states the audit's amounts; the steps and the checks are shown
+  const message = page.getByRole("textbox", { name: "Message", exact: true })
+  await expect(message).toHaveValue(new RegExp(`shipment ${NEW_SHIPMENT}`))
+  await expect(message).toHaveValue(/a difference of \d+\.\d{2}/)
+  await expect(message).toHaveValue(/Documents referenced:/)
+  await expect(page.getByText("Chose: Dispute the charge")).toBeVisible()
+  await expect(page.getByText("Checks passed")).toBeVisible()
+  await shot(page, "agent-inbox-proposal")
+
+  await page.getByRole("button", { name: "Approve as written" }).click()
+  await expect(page.getByText(/Approved by bob/)).toBeVisible()
+  await expect(page.getByText(/Nothing was sent/).first()).toBeVisible()
+  await expect(message).toHaveCount(0)
+  await shot(page, "agent-inbox-approved")
+
+  // Decided once: the server refuses a second decision
+  const cases = await (await page.request.get("/api/agent/cases")).json()
+  const approved = cases.cases.find((item: { proposal: { status: string } | null }) => item.proposal?.status === "approved")
+  const again = await page.request.post(`/api/agent/proposals/${approved.proposal.id}/decision`, {
+    headers: { "X-LogiDoc-Client": "web" },
+    data: { decision: "rejected", note: "A second decision." },
+  })
+  expect(again.status()).toBe(409)
 })
 
 test("the risk page scores the shipments", async ({ page }) => {

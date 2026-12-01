@@ -4,7 +4,7 @@ Every release of LogiDoc-RAG, newest first. Versions follow [Semantic Versioning
 is set in `src/release.py`, and this file's newest heading must name it (`scripts/check_release.py`). How a version
 is assigned and promoted: [docs/RELEASE_RUNBOOK.md](docs/RELEASE_RUNBOOK.md), "Versions and promotion".
 
-## 1.1.0-rc.1 (2026-11-30)
+## 1.1.0-rc.1 (2026-12-01)
 
 Adds the back-office agent on top of 1.0.0-rc.1. Nothing else changes, and the assessment of that release
 ([docs/RELEASE_ACCEPTANCE_CHECKLIST.md](docs/RELEASE_ACCEPTANCE_CHECKLIST.md)) still stands: not ready for
@@ -31,6 +31,10 @@ production.
 - A proposal made before the audit changed cannot be approved, and a decided proposal is never changed or deleted.
 - Four operations under `/api/agent`, open to reviewers and administrators; asking for a proposal shares the
   assistant's rate limit.
+- **Agent Inbox**, a new page of the web application: the open cases by stage, and for each one the proposed
+  action, the steps the agent took with what each tool returned, the facts it used, and the draft to approve as
+  written, approve with edits, or reject with a reason. An approved message is shown to copy; the page says that
+  nothing was sent. An open exception links to its case from the Exception Center.
 
 ## 1.0.0-rc.1 (2026-11-20)
 

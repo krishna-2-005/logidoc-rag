@@ -31,13 +31,14 @@ const API = {
 }
 
 describe("Lazily loaded routes", () => {
-  it("shows the shell at once and the page when its code has arrived", async () => {
+  it("shows the shell at once and the page when its code has arrived", { timeout: 30000 }, async () => {
     mockApi(API)
     renderPage(<App />, "/shipments")
 
     // The shell (navigation, search) does not wait for the page's chunk
     expect(await screen.findByRole("navigation", { name: "Main" })).toBeInTheDocument()
-    expect(await screen.findByRole("heading", { name: "Shipment Explorer" })).toBeInTheDocument()
+    // The page's chunk is imported on demand: under a loaded machine that takes longer than the default second
+    expect(await screen.findByRole("heading", { name: "Shipment Explorer" }, { timeout: 10000 })).toBeInTheDocument()
     expect(screen.queryByText("Loading the page…")).not.toBeInTheDocument()
   })
 

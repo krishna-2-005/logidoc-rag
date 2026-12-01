@@ -1,6 +1,6 @@
 import { FilterX, History as HistoryIcon, UserCheck } from "lucide-react"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { BarList, ProportionBar } from "@/components/common/Charts"
 import { PageHeader } from "@/components/common/PageHeader"
 import { StatusBadge } from "@/components/common/StatusBadge"
@@ -290,6 +290,14 @@ function Panel({ item, assignees }: { item: ExceptionListItem; assignees: string
             </div>
           )}
         </dl>
+
+        {!["resolved", "dismissed", "waived"].includes(item.status) && (
+          <p className="text-sm">
+            <Link className="font-medium text-primary underline-offset-2 hover:underline" to={`/agent?case=${encodeURIComponent(item.exception_key)}`}>
+              Have the agent draft the carrier message
+            </Link>
+          </p>
+        )}
 
         {detail.isPending && <LoadingBlock rows={3} label="Loading exception" />}
         {detail.isError && <ErrorState error={detail.error} onRetry={() => detail.refetch()} title="This exception could not be loaded" />}

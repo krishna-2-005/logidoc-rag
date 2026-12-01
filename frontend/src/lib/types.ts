@@ -1786,3 +1786,109 @@ export interface ReportPreview {
   totals: { title: string; rows: { label: string; value: number | null; display: string; note: string | null }[] }[]
   notes: string[]
 }
+
+// ---------------------------------------------------------------------------
+// Back-office agent (src/api/routes_agent.py)
+// ---------------------------------------------------------------------------
+
+export type AgentProposalStatus = "pending" | "approved" | "rejected" | "superseded"
+
+/** One step of the agent on a case, in the order it happened */
+export interface AgentTraceStep {
+  step: "tool" | "decision" | "guardrail" | "fallback" | "draft"
+  /** tool: the tool called, with its arguments and what it returned */
+  tool?: string
+  arguments?: Record<string, unknown>
+  result?: unknown
+  /** decision: the action chosen, by the policy or the model, and why */
+  action?: string
+  by?: string
+  reason?: string
+  /** guardrail, fallback, an escalation without a message */
+  detail?: string
+  /** draft: "passed", or the problems found */
+  checks?: string
+}
+
+export interface AgentCharge {
+  charge: string
+  billed: number | null
+  contracted: number | null
+  variance: number | null
+  currency: string | null
+  outcome: string | null
+  billed_document: string | null
+  contract_document: string | null
+}
+
+/** What the agent worked from: the findings, amounts and document references of the audit (no document text) */
+export interface AgentFacts {
+  shipment_id: string
+  carrier?: string | null
+  origin?: string | null
+  destination?: string | null
+  invoice_numbers?: string[]
+  title: string
+  finding: string
+  documents: string[]
+  missing_documents?: string[]
+  charge?: AgentCharge | null
+  recommended_action?: string | null
+}
+
+/** A proposal as the case list carries it: without its facts and trace */
+export interface AgentProposalSummary {
+  id: number
+  case_key: string
+  shipment_key: string
+  shipment_id: string
+  kind: string
+  title: string
+  action: string
+  rationale: string
+  decided_by: "policy" | "model"
+  subject: string | null
+  body: string | null
+  drafted_by: "template" | "model" | "none"
+  checks: string[]
+  agent_version: string
+  model: string | null
+  status: AgentProposalStatus
+  created_at: string
+  created_by: string
+  decision_at: string | null
+  decision_by: string | null
+  decision_note: string | null
+  final_subject: string | null
+  final_body: string | null
+  edited: boolean
+}
+
+export interface AgentProposal extends AgentProposalSummary {
+  facts: AgentFacts
+  trace: AgentTraceStep[]
+}
+
+export interface AgentCase {
+  case_key: string
+  kind: string
+  shipment_id: string
+  shipment_key: string
+  title: string
+  summary: string
+  severity: string | null
+  /** The actions the policy allows for this kind of case; the first is the default */
+  allowed: string[]
+  proposal: AgentProposalSummary | null
+}
+
+export interface AgentCaseList {
+  cases: AgentCase[]
+  counts: Record<AgentProposalStatus, number>
+  /** Every action with its description */
+  actions: Record<string, string>
+}
+
+export interface AgentDecisionResult extends AgentProposal {
+  noted_in_review_history: boolean
+}

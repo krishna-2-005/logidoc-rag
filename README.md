@@ -79,8 +79,8 @@ a case ──► investigate ──► decide ──► draft ──► check �
 
 It is a LangGraph graph over LangChain tools, and it runs with no model at all (the default) or with the local
 Ollama model inside fixed limits. Details, guardrails, an example and what it does not do:
-[docs/BACKOFFICE_AGENT.md](docs/BACKOFFICE_AGENT.md). It is used through the API (`/api/agent/...`); it has no
-screen in the web application yet.
+[docs/BACKOFFICE_AGENT.md](docs/BACKOFFICE_AGENT.md). In the web application it is the *Agent Inbox* page: the open
+cases, the proposed action, the steps the agent took, the facts it used, and the draft to approve, edit or reject.
 
 ## Calculations
 
@@ -960,7 +960,8 @@ npm run e2e                           # the built application in a real browser 
 
 The browser tests (`frontend/e2e`) start the real server on a temporary folder
 (`scripts/e2e_server.py`) and download no browser: they drive the Edge already installed
-(`E2E_BROWSER_CHANNEL=chrome` for Chrome).
+(`E2E_BROWSER_CHANNEL=chrome` for Chrome). With `E2E_SCREENSHOTS=<folder>` they also save pictures of the
+Agent Inbox there.
 
 Three tests need Ollama (real embeddings in ingestion, the full rebuild
 and the upload workflow); everything else, including all RAG scoping,
