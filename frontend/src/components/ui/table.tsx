@@ -9,15 +9,15 @@ export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>)
   )
 }
 
-export const TableHeader = (props: HTMLAttributes<HTMLTableSectionElement>) => <thead className="bg-muted/70 [&_tr]:border-b" {...props} />
+export const TableHeader = (props: HTMLAttributes<HTMLTableSectionElement>) => <thead className="bg-muted/60 [&_tr]:border-b" {...props} />
 export const TableBody = (props: HTMLAttributes<HTMLTableSectionElement>) => <tbody className="[&_tr:last-child]:border-0" {...props} />
 
 export const TableRow = ({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) => (
-  <tr className={cn("border-b transition-colors hover:bg-muted/40 data-[selected=true]:bg-accent", className)} {...props} />
+  <tr className={cn("border-b border-border/70 transition-colors hover:bg-accent/50 data-[selected=true]:bg-accent", className)} {...props} />
 )
 
 export const TableHead = ({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th scope="col" className={cn("h-10 whitespace-nowrap px-4 text-left align-middle text-xs font-medium text-muted-foreground", className)} {...props} />
+  <th scope="col" className={cn("h-10 whitespace-nowrap px-4 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground", className)} {...props} />
 )
 
 export const TableCell = ({ className, ...props }: TdHTMLAttributes<HTMLTableCellElement>) => (

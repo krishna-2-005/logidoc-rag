@@ -23,7 +23,7 @@ async function shot(page: Page, name: string, whole = true) {
   if (!folder || !size) return
 
   // The status in the top bar is read a moment after the page: wait for it, but a picture is not worth failing for
-  await page.getByText("All systems ready").waitFor({ timeout: 5000 }).catch(() => undefined)
+  if ((await page.getByRole("navigation", { name: "Main" }).count()) > 0) await page.getByText("All systems ready").waitFor({ timeout: 5000 }).catch(() => undefined)
 
   const height = whole ? await page.evaluate(() => document.documentElement.scrollHeight) : size.height
   await page.setViewportSize({ width: size.width, height: Math.max(size.height, height) })
@@ -45,6 +45,10 @@ async function signIn(page: Page, user: string, password = PASSWORD) {
 test.describe.configure({ mode: "serial" })
 
 test("a wrong password is refused and a right one opens the overview", async ({ page }) => {
+  await page.goto("/")
+  await expect(page.getByRole("heading", { name: "Sign in to LogiDoc", exact: true })).toBeVisible()
+  await shot(page, "sign-in", false)
+
   await signIn(page, "alice", "not the password")
   await expect(page.getByRole("alert")).toBeVisible()
   await expect(page.getByRole("heading", { name: "Sign in to LogiDoc", exact: true })).toBeVisible()

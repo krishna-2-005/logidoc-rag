@@ -453,8 +453,8 @@ export function Exceptions() {
     <>
       <PageHeader title="Exception Center" description="Everything the audit flagged, with who is working on it. Reviewing records what people did; it never changes what the audit found." />
 
-      <form role="search" aria-label="Filter exceptions" className="mb-4 grid gap-3 rounded-lg border bg-card p-4 shadow-card sm:grid-cols-2 xl:grid-cols-6" onSubmit={(event) => event.preventDefault()}>
-        <div className="space-y-1.5">
+      <form role="search" aria-label="Filter exceptions" className="mb-4 grid gap-x-3 gap-y-4 rounded-lg border border-border/80 bg-card p-5 shadow-card sm:grid-cols-2 lg:grid-cols-4" onSubmit={(event) => event.preventDefault()}>
+        <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="ex-search">Search shipment or invoice</Label>
           <Input id="ex-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="SHJ-2026-001 or INV-101" />
         </div>
@@ -512,7 +512,7 @@ export function Exceptions() {
           <Label htmlFor="ex-newer">At most (days old)</Label>
           <Input id="ex-newer" type="number" min={0} value={newer} onChange={(event) => setNewer(event.target.value)} />
         </div>
-        <div className="flex items-center gap-4 sm:col-span-2 xl:col-span-6">
+        <div className="flex items-center gap-4 sm:col-span-2 lg:col-span-4">
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" className="size-4 rounded border-input accent-[hsl(var(--primary))]" checked={waiting} onChange={(event) => setWaiting(event.target.checked)} /> Waiting for approval
           </label>
@@ -556,7 +556,7 @@ export function Exceptions() {
               <TableBody>
                 {list.data.exceptions.map((item) => (
                   <TableRow key={item.exception_key} data-selected={item.exception_key === selectedKey} className="cursor-pointer" onClick={() => choose(item.exception_key)}>
-                    <TableCell className="font-medium">
+                    <TableCell className="whitespace-nowrap font-medium">
                       <button type="button" className="text-left text-primary hover:underline" onClick={(event) => { event.stopPropagation(); choose(item.exception_key) }} aria-label={`Open ${item.category} of ${item.shipment_id}`}>
                         {item.shipment_id}
                       </button>

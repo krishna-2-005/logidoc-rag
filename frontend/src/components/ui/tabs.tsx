@@ -48,7 +48,7 @@ export function Tabs({ items, value, onChange, children, label }: { items: TabIt
               onKeyDown={(event) => move(event, index)}
               className={cn(
                 "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
-                selected ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
+                selected ? "border-primary font-semibold text-primary" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
               )}
             >
               {item.label}

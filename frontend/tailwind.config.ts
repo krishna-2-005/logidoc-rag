@@ -29,14 +29,14 @@ export default {
         bad: { DEFAULT: "hsl(var(--bad))", soft: "hsl(var(--bad-soft))" },
         info: { DEFAULT: "hsl(var(--info))", soft: "hsl(var(--info-soft))" },
       },
-      borderRadius: { lg: "0.75rem", md: "0.5rem", sm: "0.375rem" },
+      borderRadius: { xl: "1rem", lg: "0.875rem", md: "0.5rem", sm: "0.375rem" },
       fontFamily: {
         sans: ['"Inter Variable"', '"Inter"', "ui-sans-serif", "system-ui", "-apple-system", '"Segoe UI"', "Roboto", "sans-serif"],
         mono: ["ui-monospace", '"Cascadia Code"', "Menlo", "Consolas", "monospace"],
       },
       boxShadow: {
-        card: "0 1px 2px 0 rgb(16 24 40 / 0.04)",
-        raised: "0 1px 2px 0 rgb(16 24 40 / 0.05), 0 4px 12px -2px rgb(16 24 40 / 0.06)",
+        card: "0 1px 2px 0 rgb(15 23 42 / 0.05), 0 3px 8px -2px rgb(15 23 42 / 0.05)",
+        raised: "0 2px 4px 0 rgb(15 23 42 / 0.05), 0 14px 30px -10px rgb(30 41 110 / 0.22)",
       },
     },
   },
