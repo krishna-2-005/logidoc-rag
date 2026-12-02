@@ -39,6 +39,10 @@ production.
   action, the steps the agent took with what each tool returned, the facts it used, and the draft to approve as
   written, approve with edits, or reject with a reason. An approved message is shown to copy; the page says that
   nothing was sent. An open exception links to its case from the Exception Center.
+- **A refreshed design of the web application:** a branded sign-in page that says what the product does, a
+  deeper sidebar and page headers, figures with more weight on the overview, and in the Agent Inbox a progress
+  strip for each case, the agent's steps as a timeline, the amounts as tiles and the draft as a message card
+  marked *not sent*. No behaviour changes; the colour pairs are still checked for contrast.
 - **A one-command demo**, `python scripts/demo.py`: the real server on a new folder of three synthetic shipments,
   with two demo accounts, and a three-minute path through it in [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).
 

@@ -117,15 +117,15 @@ function whereAmI(pathname: string): { group: string; page: string; detail?: str
 
 function Brand() {
   return (
-    <div className="flex items-center gap-3 px-5 pb-4 pt-5">
-      <span aria-hidden="true" className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-[0_6px_16px_-6px_hsl(var(--primary)/0.8)] ring-1 ring-white/15">
+    <div className="flex items-center gap-3 px-5 pb-5 pt-6">
+      <span aria-hidden="true" className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[hsl(222_96%_62%)] to-[hsl(250_84%_58%)] text-white shadow-[0_8px_20px_-6px_hsl(231_90%_55%/0.9)] ring-1 ring-white/20">
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
           <path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z" />
           <path d="M3 8.5 12 13l9-4.5M12 13v7" />
         </svg>
       </span>
       <div>
-        <p className="text-[15px] font-semibold leading-none tracking-tight text-white">LogiDoc</p>
+        <p className="text-[16px] font-semibold leading-none tracking-tight text-white">LogiDoc</p>
         <p className="mt-1.5 text-[11px] leading-none text-navy-text/70">Freight audit intelligence</p>
       </div>
     </div>
@@ -134,7 +134,7 @@ function Brand() {
 
 const COUNT_TONE = {
   neutral: "bg-white/10 text-navy-text",
-  bad: "bg-bad text-white",
+  bad: "bg-[hsl(0_78%_52%)] text-white",
   warn: "bg-warn-soft text-warn",
 }
 
@@ -158,14 +158,14 @@ function Navigation({ session, onNavigate }: { session: Session; onNavigate?: ()
   const active = activeEntry(useLocation().pathname)
 
   return (
-    <nav aria-label="Main" className="flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+    <nav aria-label="Main" className="flex-1 space-y-5 overflow-y-auto px-3 pb-4 [scrollbar-color:hsl(var(--navy-line))_transparent] [scrollbar-width:thin]">
       {NAV.map((group) => {
         const items = group.items.filter((item) => !item.permission || can(session, item.permission))
         if (items.length === 0) return null
 
         return (
           <div key={group.label}>
-            <p className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-navy-text/60">{group.label}</p>
+            <p className="px-3 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-navy-text/50">{group.label}</p>
             <div className="space-y-0.5">
               {items.map(({ to, label, icon: Icon, count }) => {
                 const badge = data && count ? count(data) : null
@@ -177,11 +177,12 @@ function Navigation({ session, onNavigate }: { session: Session; onNavigate?: ()
                     onClick={onNavigate}
                     aria-current={to === active ? "page" : undefined}
                     className={cn(
-                      "relative flex items-center gap-3 rounded-lg px-3 py-[7px] text-[13.5px] font-medium text-navy-text/80 transition-colors hover:bg-white/[0.06] hover:text-white",
-                      to === active && "bg-white/[0.09] text-white before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-primary hover:bg-white/[0.09]",
+                      "group/item relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13.5px] font-medium text-navy-text/75 transition-colors hover:bg-white/[0.06] hover:text-white",
+                      to === active &&
+                        "bg-white/[0.11] text-white shadow-[inset_0_0_0_1px_rgb(255_255_255/0.07),0_6px_16px_-10px_rgb(0_0_0/0.8)] before:absolute before:inset-y-2 before:-left-3 before:w-[3px] before:rounded-r-full before:bg-[hsl(222_100%_72%)] hover:bg-white/[0.11]",
                     )}
                   >
-                    <Icon className="size-[18px] shrink-0" aria-hidden="true" />
+                    <Icon className={cn("size-[18px] shrink-0 transition-colors", to === active ? "text-[hsl(222_100%_80%)]" : "text-navy-text/55 group-hover/item:text-navy-text")} aria-hidden="true" />
                     <span className="truncate">{label}</span>
                     {badge && (
                       <span aria-hidden="true" className={cn("tabular ml-auto min-w-5 rounded-full px-1.5 py-px text-center text-[11px] font-semibold", COUNT_TONE[badge.tone])}>
@@ -207,15 +208,15 @@ function Account({ session }: { session: Session }) {
   const logout = useLogout()
 
   return (
-    <div className="border-t border-navy-line p-3 text-xs">
+    <div className="border-t border-white/[0.08] p-3 text-xs">
       {session.mode === "local" ? (
         <div className="flex gap-2 rounded-lg border border-white/10 bg-white/[0.04] p-2 text-[11px] leading-snug text-navy-text">
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-amber-300" aria-hidden="true" />
           <p>Local development mode. Nobody signs in; actions are recorded as not authenticated.</p>
         </div>
       ) : (
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-semibold text-primary-foreground">
+        <div className="flex items-center gap-3 rounded-xl border border-white/[0.08] bg-white/[0.05] p-2.5">
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[hsl(222_96%_62%)] to-[hsl(250_84%_58%)] text-[12px] font-semibold text-white ring-2 ring-white/15">
             {initials(session.user?.username)}
           </span>
           <div className="min-w-0 flex-1">
@@ -312,16 +313,16 @@ function ShipmentSearch() {
 
   return (
     <form role="search" onSubmit={submit} className="relative hidden w-full max-w-sm md:block">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <input
         ref={input}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         aria-label="Find a shipment"
         placeholder="Search shipments…"
-        className="h-9 w-full rounded-lg border border-input bg-background pl-9 pr-10 text-[13px] placeholder:text-muted-foreground focus-visible:bg-card focus-visible:ring-offset-0"
+        className="h-10 w-full rounded-full border border-border bg-background/80 pl-10 pr-10 text-[13px] shadow-[inset_0_1px_2px_rgb(15_23_42/0.04)] placeholder:text-muted-foreground focus-visible:bg-card focus-visible:ring-offset-0"
       />
-      <kbd aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border bg-card px-1.5 text-[11px] font-medium text-muted-foreground">
+      <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border bg-card px-1.5 text-[11px] font-medium text-muted-foreground">
         /
       </kbd>
     </form>
@@ -333,8 +334,8 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
   const where = whereAmI(location.pathname)
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card/85 backdrop-blur supports-[backdrop-filter]:bg-card/70">
-      <div className="mx-auto flex h-14 w-full max-w-[88rem] items-center gap-4 px-4 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-card/85 backdrop-blur-md supports-[backdrop-filter]:bg-card/70">
+      <div className="mx-auto flex h-16 w-full max-w-[88rem] items-center gap-4 px-4 sm:px-8">
         <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" onClick={onMenu}>
           <Menu />
         </Button>
@@ -376,12 +377,12 @@ export function AppShell({ session }: { session: Session }) {
   const location = useLocation()
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[16.5rem_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:shadow-lg">
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-screen flex-col bg-navy-deep lg:flex" aria-label="Sidebar">
+      <aside className="brand-surface sticky top-0 hidden h-screen flex-col lg:flex" aria-label="Sidebar">
         <Sidebar session={session} />
       </aside>
 
@@ -391,7 +392,7 @@ export function AppShell({ session }: { session: Session }) {
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
             <div className="absolute inset-0 bg-navy-deep/50 backdrop-blur-[1px]" onClick={() => setOpen(false)} />
-            <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-navy-deep shadow-raised">
+            <div className="brand-surface absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col shadow-raised">
               <Sidebar session={session} onNavigate={() => setOpen(false)}>
                 <Button variant="ghost" size="icon" aria-label="Close navigation" className="text-navy-text hover:bg-white/10 hover:text-white" onClick={() => setOpen(false)}>
                   <X />

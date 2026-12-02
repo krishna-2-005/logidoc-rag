@@ -36,6 +36,8 @@ With Python, the requirements and the built web application in place ([Setup](#s
 python scripts/demo.py
 ```
 
+![The sign-in page](docs/images/sign-in.png)
+
 It starts the real server on a new folder of three synthetic shipments, prints two demo accounts and opens the
 browser. Nothing of your own data is opened. A three-minute path through it is in
 [docs/DEMO_RUNBOOK.md](docs/DEMO_RUNBOOK.md).

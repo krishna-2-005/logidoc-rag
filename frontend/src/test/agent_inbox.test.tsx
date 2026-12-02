@@ -118,7 +118,7 @@ describe("Agent Inbox", () => {
     expect(steps.getByText("Wrote the message from the template")).toBeInTheDocument()
 
     const facts = within(screen.getByRole("region", { name: "Facts from the audit" }))
-    expect(facts.getByText(/Billed \$200\.00 · contracted \$180\.00 · difference \$20\.00/)).toBeInTheDocument()
+    expect(["Billed", "Contracted", "Difference"].map((name) => facts.getByText(name).nextElementSibling?.textContent)).toEqual(["$200.00", "$180.00", "$20.00"])
     expect(facts.getByText("INVOICE_SHJ-2026-101.pdf p.1 (INVOICE)")).toBeInTheDocument()
 
     const action = within(screen.getByRole("region", { name: "Proposed action" }))

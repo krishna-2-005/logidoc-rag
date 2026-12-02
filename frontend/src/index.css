@@ -8,32 +8,32 @@
 */
 @layer base {
   :root {
-    --background: 220 20% 97.5%;
-    --foreground: 224 32% 11%;
+    --background: 222 38% 97%;
+    --foreground: 226 38% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 224 32% 11%;
+    --card-foreground: 226 38% 12%;
 
-    --primary: 224 76% 46%;
+    --primary: 231 77% 52%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 16% 95%;
-    --secondary-foreground: 224 30% 15%;
-    --muted: 220 16% 95.5%;
-    --muted-foreground: 220 9% 38%;
-    --accent: 222 60% 96%;
-    --accent-foreground: 224 60% 30%;
+    --secondary: 222 24% 94.5%;
+    --secondary-foreground: 226 30% 16%;
+    --muted: 222 24% 95.5%;
+    --muted-foreground: 222 12% 37%;
+    --accent: 229 80% 96.5%;
+    --accent-foreground: 231 60% 32%;
     --destructive: 0 70% 42%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 14% 90%;
-    --input: 220 13% 82%;
-    --ring: 224 76% 52%;
+    --border: 222 20% 90%;
+    --input: 222 16% 82%;
+    --ring: 231 77% 56%;
 
-    /* Dark surfaces: tooltips and the mobile bar */
-    --navy: 224 30% 12%;
-    --navy-deep: 224 35% 8%;
-    --navy-line: 224 20% 22%;
-    --navy-text: 220 14% 92%;
+    /* Dark surfaces: the sidebar, the sign-in panel, tooltips */
+    --navy: 228 36% 12%;
+    --navy-deep: 230 44% 8%;
+    --navy-line: 228 24% 20%;
+    --navy-text: 222 20% 92%;
 
     /* Status: a strong colour on its own soft background */
     --ok: 162 90% 19%;
@@ -57,6 +57,11 @@
   body {
     @apply bg-background font-sans text-[14px] text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    /* A faint wash of the brand colour behind the top of every page: depth without decoration */
+    background-image:
+      radial-gradient(56rem 26rem at 88% -9rem, hsl(231 92% 93% / 0.85), transparent 70%),
+      radial-gradient(40rem 20rem at 28% -11rem, hsl(199 92% 93% / 0.55), transparent 70%);
+    background-repeat: no-repeat;
   }
 
   h1,
@@ -82,6 +87,20 @@
 
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The dark brand surface (sidebar, sign-in panel): navy with a glow of the brand colour */
+  .brand-surface {
+    background-color: hsl(var(--navy-deep));
+    background-image:
+      radial-gradient(30rem 18rem at -12% -6%, hsl(231 88% 58% / 0.34), transparent 66%),
+      radial-gradient(24rem 16rem at 112% 104%, hsl(192 92% 52% / 0.12), transparent 62%),
+      linear-gradient(180deg, hsl(229 46% 12%), hsl(234 52% 7%));
+  }
+
+  /* The short brand rule above a page title */
+  .brand-rule {
+    background-image: linear-gradient(90deg, hsl(var(--primary)), hsl(199 92% 52%));
   }
 }
 
